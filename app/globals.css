@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+  --text-hero: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);
+
+  /* Light Mode Palette */
+  --bg-canvas: #eef2f9;
+  --bg-mesh-1: rgba(99, 148, 255, 0.24);
+  --bg-mesh-2: rgba(168, 130, 255, 0.20);
+  --bg-mesh-3: rgba(56, 211, 189, 0.16);
+  --bg-mesh-4: rgba(255, 168, 212, 0.14);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  /* Liquid Glass Surfaces (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.76);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.44);
+  --glass-tint: rgba(248, 250, 255, 0.28);
+  --glass-border-start: rgba(255, 255, 255, 0.92);
+  --glass-border-end: rgba(255, 255, 255, 0.24);
+  --glass-inner-highlight: rgba(255, 255, 255, 0.75);
+  --glass-shadow:
+    0 12px 36px -10px rgba(15, 23, 42, 0.12),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --glass-spotlight: rgba(255, 255, 255, 0.55);
+
+  /* Brand & Semantic Accents */
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-primary-soft: rgba(37, 99, 235, 0.12);
+  --accent-secondary: #7c3aed;
+
+  --status-success: #059669;
+  --status-success-soft: rgba(5, 150, 105, 0.14);
+  --status-warning: #d97706;
+  --status-warning-soft: rgba(217, 119, 6, 0.14);
+  --status-danger: #dc2626;
+  --status-danger-soft: rgba(220, 38, 38, 0.14);
+
+  /* Radii & Spacing (8px grid) */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent-primary);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #070b14;
+  --bg-mesh-1: rgba(59, 130, 246, 0.22);
+  --bg-mesh-2: rgba(139, 92, 246, 0.20);
+  --bg-mesh-3: rgba(20, 184, 166, 0.16);
+  --bg-mesh-4: rgba(236, 72, 153, 0.12);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Liquid Glass Surfaces (Dark) */
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.13);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.05);
+  --glass-tint: rgba(15, 23, 42, 0.36);
+  --glass-border-start: rgba(255, 255, 255, 0.28);
+  --glass-border-end: rgba(255, 255, 255, 0.05);
+  --glass-inner-highlight: rgba(255, 255, 255, 0.22);
+  --glass-shadow:
+    0 18px 48px -12px rgba(0, 0, 0, 0.55),
+    0 6px 16px -4px rgba(0, 0, 0, 0.35);
+  --glass-spotlight: rgba(255, 255, 255, 0.14);
+
+  --accent-primary: #60a5fa;
+  --accent-primary-hover: #93c5fd;
+  --accent-primary-soft: rgba(96, 165, 250, 0.18);
+  --accent-secondary: #a78bfa;
+
+  --status-success: #34d399;
+  --status-success-soft: rgba(52, 211, 153, 0.16);
+  --status-warning: #fbbf24;
+  --status-warning-soft: rgba(251, 191, 36, 0.16);
+  --status-danger: #f87171;
+  --status-danger-soft: rgba(248, 113, 113, 0.16);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liquid Glass Surface Recipe */
+.glass-surface {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-inner-highlight);
+}
+
+.glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    var(--glass-border-start) 0%,
+    var(--glass-border-end) 60%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.glass-surface-elevated {
+  background: var(--glass-bg-elevated);
+}
+
+.glass-surface-subtle {
+  background: var(--glass-bg-subtle);
+}
+
+/* Optional refractive liquid edge on hero elements (graceful fallback if unsupported) */
+@supports (filter: url(#liquid-glass-refraction)) {
+  .liquid-refract-edge::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid var(--glass-border-start);
+    opacity: 0.45;
+    filter: url(#liquid-glass-refraction);
+    pointer-events: none;
+  }
+}
+
+/* Accessible focus ring */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Drifting gradient mesh keyframes */
+@keyframes mesh-drift-1 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 6%, 0) scale(1.06);
+  }
+}
+
+@keyframes mesh-drift-2 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(1.08);
+  }
+}
+
+@keyframes mesh-drift-3 {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -5%, 0) scale(0.95);
+  }
+}
+
+.animate-mesh-1 {
+  animation: mesh-drift-1 26s ease-in-out infinite;
+}
+
+.animate-mesh-2 {
+  animation: mesh-drift-2 32s ease-in-out infinite;
+}
+
+.animate-mesh-3 {
+  animation: mesh-drift-3 28s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-mesh-1,
+  .animate-mesh-2,
+  .animate-mesh-3 {
+    animation: none !important;
+  }
+}
