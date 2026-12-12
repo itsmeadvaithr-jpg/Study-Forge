@@ -56,6 +56,11 @@
   --status-danger: #dc2626;
   --status-danger-soft: rgba(220, 38, 38, 0.14);
 
+  /* Custom Scrollbar (Light) */
+  --scrollbar-thumb: rgba(15, 23, 42, 0.22);
+  --scrollbar-thumb-hover: var(--accent-primary);
+  --scrollbar-track: transparent;
+
   /* Radii & Spacing (8px grid) */
   --radius-sm: 12px;
   --radius-md: 16px;
@@ -104,6 +109,11 @@
   --status-warning-soft: rgba(251, 191, 36, 0.16);
   --status-danger: #f87171;
   --status-danger-soft: rgba(248, 113, 113, 0.16);
+
+  /* Custom Scrollbar (Dark) */
+  --scrollbar-thumb: rgba(203, 213, 225, 0.24);
+  --scrollbar-thumb-hover: var(--accent-primary);
+  --scrollbar-track: transparent;
 }
 
 @theme inline {
@@ -135,6 +145,43 @@ h1, h2, h3, h4, .font-display {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Custom Liquid Glass Scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+  transition: background-color 150ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent-primary-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Liquid Glass Surface Recipe (no backdrop-filter on regular cards to save CPU) */

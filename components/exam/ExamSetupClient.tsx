@@ -290,20 +290,18 @@ export function ExamSetupClient({ examOrFolderId }: ExamSetupClientProps) {
   );
 
   const toggleQuestionType = (type: QuestionType) => {
-    setSelectedTypes((prev) => {
-      if (prev.includes(type)) {
-        if (prev.length === 1) {
-          toast({
-            title: "At least one question type required",
-            description: "Select another type before deselecting this one.",
-            variant: "info",
-          });
-          return prev;
-        }
-        return prev.filter((t) => t !== type);
-      }
-      return [...prev, type];
-    });
+    if (selectedTypes.includes(type) && selectedTypes.length === 1) {
+      toast({
+        title: "At least one question type required",
+        description: "Select another type before deselecting this one.",
+        variant: "info",
+      });
+      return;
+    }
+
+    setSelectedTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+    );
   };
 
   const toggleTopic = (topicId: string) => {
