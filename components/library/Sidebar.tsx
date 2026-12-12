@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FolderPlus, Search, Sparkles, X } from "lucide-react";
 import { GlassButton } from "@/components/ui";
@@ -26,6 +26,15 @@ export function Sidebar({
     setMobileSidebarOpen,
     activeFolderId,
   } = useLibraryStore();
+
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileSidebarOpen, setMobileSidebarOpen]);
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
@@ -126,15 +135,17 @@ export function Sidebar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileSidebarOpen(false)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/50"
               aria-hidden="true"
             />
             <motion.aside
+              role="dialog"
+              aria-modal="true"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 360, damping: 32 }}
-              className="glass-surface glass-surface-elevated relative z-10 h-full w-80 max-w-[85vw] overflow-hidden rounded-r-[24px]"
+              className="glass-surface glass-popup relative z-10 h-full w-80 max-w-[85vw] overflow-hidden rounded-r-[24px]"
               aria-label="Subject folder navigation"
             >
               {sidebarContent}

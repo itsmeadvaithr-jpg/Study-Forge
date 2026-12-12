@@ -22,7 +22,7 @@ import {
   Target,
   XCircle,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { HeaderControls } from "@/components/theme/HeaderControls";
 import {
   ApiKeyModal,
   GlassButton,
@@ -31,6 +31,7 @@ import {
   toast,
 } from "@/components/ui";
 import { getStoredGeminiApiKey, setStoredGeminiApiKey } from "@/lib/ai/apiKey";
+import { fetchWithRetry, toFriendlyErrorMessage } from "@/lib/ai/fetch-with-retry";
 import type { InsightsResponse } from "@/lib/ai/schemas";
 import { storageRepository } from "@/lib/db";
 import type { Exam, ExamAttempt, ExamQuestion, Folder } from "@/lib/db/types";
@@ -224,7 +225,7 @@ export function ExamResultsClient({
         folder?.name
       );
 
-      const response = await fetch("/api/insights", {
+      const response = await fetchWithRetry("/api/insights", {
         method: "POST",
         headers,
         body: JSON.stringify(payload),
@@ -239,7 +240,9 @@ export function ExamResultsClient({
         const err = (await response.json().catch(() => null)) as
           | { error?: string }
           | null;
-        throw new Error(err?.error || "Failed to generate AI insights.");
+        throw new Error(
+          toFriendlyErrorMessage(err?.error, "Failed to generate AI insights.")
+        );
       }
 
       const data = (await response.json()) as InsightsResponse;
@@ -251,8 +254,10 @@ export function ExamResultsClient({
     } catch (err) {
       toast({
         title: "Could not generate AI insights",
-        description:
-          err instanceof Error ? err.message : "Showing local analysis instead.",
+        description: toFriendlyErrorMessage(
+          err,
+          "Showing local analysis instead."
+        ),
         variant: "error",
       });
     } finally {
@@ -456,8 +461,8 @@ export function ExamResultsClient({
 
   return (
     <div className="min-h-screen pb-16">
-      <header className="sticky top-0 z-30 border-b border-[var(--glass-border-end)] bg-[var(--glass-bg)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="glass-popup sticky top-0 z-30 border-b border-[var(--glass-border-end)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -497,12 +502,12 @@ export function ExamResultsClient({
             >
               Retake
             </GlassButton>
-            <ThemeToggle />
+            <HeaderControls />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="mx-auto max-w-6xl space-y-7 px-3 py-6 sm:px-6 sm:py-8">
         {/* Hero Score Card */}
         <GlassCard variant="elevated" className="p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">

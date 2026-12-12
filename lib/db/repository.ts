@@ -46,6 +46,7 @@ export interface IStorageRepository {
 
   // Slide Decks (Step 7+)
   getDecksByFolder(folderId: string): Promise<SlideDeck[]>;
+  getDeckById(id: string): Promise<SlideDeck | undefined>;
   saveDeck(deck: SlideDeck): Promise<SlideDeck>;
   deleteDeck(id: string): Promise<void>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { fetchWithRetry, toFriendlyErrorMessage } from "@/lib/ai/fetch-with-retry";
 import type { ExtractedTopic } from "@/lib/ai/schemas";
 import {
   storageRepository,
@@ -111,21 +112,33 @@ async function analyzeStudyFileWithChunks(
         ? window.localStorage.getItem("study_architect_gemini_api_key")?.trim()
         : "";
 
-    const response = await fetch("/api/analyze", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(apiKey ? { "x-gemini-api-key": apiKey } : {}),
+    const response = await fetchWithRetry(
+      "/api/analyze",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(apiKey ? { "x-gemini-api-key": apiKey } : {}),
+        },
+        body: JSON.stringify({
+          fileName: studyFile.name,
+          folderName,
+          chunkIndex: chunk.index,
+          totalChunks: chunk.totalChunks,
+          pageRange: chunk.pageRange,
+          pdfBase64: chunk.base64,
+        }),
       },
-      body: JSON.stringify({
-        fileName: studyFile.name,
-        folderName,
-        chunkIndex: chunk.index,
-        totalChunks: chunk.totalChunks,
-        pageRange: chunk.pageRange,
-        pdfBase64: chunk.base64,
-      }),
-    });
+      {
+        onRetry: (attempt, _delayMs, reason) => {
+          updateJob({
+            stage: "analyzing",
+            progress: chunkBaseProgress,
+            message: `${reason} — retrying${wasChunked ? ` chunk ${chunk.index + 1}` : ""} (attempt ${attempt})...`,
+          });
+        },
+      }
+    );
 
     const payload = (await response.json().catch(() => ({}))) as {
       topics?: ExtractedTopic[];
@@ -134,7 +147,9 @@ async function analyzeStudyFileWithChunks(
 
     if (!response.ok || !payload.topics) {
       throw new Error(
-        payload.error || `Analysis failed with status ${response.status}.`
+        toFriendlyErrorMessage(
+          payload.error || `Analysis failed with status ${response.status}.`
+        )
       );
     }
 

@@ -17,7 +17,7 @@ export interface GlassButtonProps
 
 const variantClasses: Record<NonNullable<GlassButtonProps["variant"]>, string> = {
   primary:
-    "bg-[var(--accent-primary)] text-white shadow-[0_8px_24px_-6px_rgba(37,99,235,0.45)] hover:bg-[var(--accent-primary-hover)] border border-white/25",
+    "bg-[var(--accent-primary)] text-white shadow-[0_8px_24px_-6px_var(--accent-shadow,rgba(37,99,235,0.45))] hover:bg-[var(--accent-primary-hover)] border border-white/25",
   secondary:
     "glass-surface text-[var(--text-primary)] hover:brightness-105",
   ghost:

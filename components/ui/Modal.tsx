@@ -25,6 +25,7 @@ export function Modal({
   useEffect(() => {
     if (!open) return;
 
+    const previousFocus = document.activeElement as HTMLElement | null;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -35,6 +36,7 @@ export function Modal({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
+      previousFocus?.focus?.();
     };
   }, [open, onClose]);
 
@@ -55,7 +57,7 @@ export function Modal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50"
             aria-hidden="true"
           />
 
@@ -66,7 +68,7 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: "spring", stiffness: 380, damping: 28 }}
             className={cn(
-              "glass-surface glass-surface-elevated relative z-10 w-full max-w-lg rounded-[26px] p-6",
+              "glass-surface glass-popup relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[24px] p-5 sm:rounded-[26px] sm:p-6",
               className
             )}
           >

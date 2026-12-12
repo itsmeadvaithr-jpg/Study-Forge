@@ -1,6 +1,52 @@
 "use client";
 
+import { useTheme } from "@/components/theme/ThemeProvider";
+import { CUSTOM_BACKGROUND_ID, getPresetById } from "@/lib/appearance/presets";
+
 export function LiquidBackground() {
+  const { theme, lightBg, darkBg, customBgUrls, reduceGraphics } = useTheme();
+
+  const activeBgId = theme === "dark" ? darkBg : lightBg;
+  const customUrl = customBgUrls[theme];
+  const isCustomActive = activeBgId === CUSTOM_BACKGROUND_ID && Boolean(customUrl);
+  const preset = getPresetById(theme, activeBgId);
+
+  if (isCustomActive && customUrl) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={customUrl}
+          alt=""
+          className="h-full w-full object-cover"
+        />
+        {/* Contrast-preserving scrim so UI text stays WCAG AA readable */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              theme === "dark"
+                ? "rgba(7, 11, 20, 0.45)"
+                : "rgba(238, 242, 249, 0.35)",
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (reduceGraphics) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{ background: preset.staticGradient }}
+      />
+    );
+  }
+
   return (
     <div
       aria-hidden="true"

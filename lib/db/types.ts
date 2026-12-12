@@ -133,6 +133,9 @@ export interface SlideDeck {
   title: string;
   fileIds: string[];
   slides: SlideItem[];
+  presentonId?: string;
+  presentonPath?: string;
+  presentonEditPath?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -142,4 +145,19 @@ export interface FolderDescendantStats {
   fileCount: number;
   examCount: number;
   deckCount: number;
+}
+
+export interface CustomBackgroundRecord {
+  theme: "light" | "dark";
+  blob: Blob;
+  fileName: string;
+  mimeType: string;
+  updatedAt: number;
+  accent?: {
+    primary: string;
+    hover: string;
+    soft: string;
+    secondary: string;
+    shadow: string;
+  };
 }

@@ -1,4 +1,5 @@
 import { getStoredGeminiApiKey } from "@/lib/ai/apiKey";
+import { fetchWithRetry, toFriendlyErrorMessage } from "@/lib/ai/fetch-with-retry";
 import type {
   GradeResponse,
   GradeShortAnswerItem,
@@ -210,7 +211,7 @@ export async function gradeExamAttempt(
     }
 
     try {
-      const response = await fetch("/api/grade", {
+      const response = await fetchWithRetry("/api/grade", {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -233,9 +234,10 @@ export async function gradeExamAttempt(
         const errData = (await response.json().catch(() => null)) as
           | { error?: string }
           | null;
-        aiWarning =
-          errData?.error ||
-          "Short-answer AI rubric grading could not complete.";
+        aiWarning = toFriendlyErrorMessage(
+          errData?.error,
+          "Short-answer AI rubric grading could not complete."
+        );
         for (const item of shortAnswerItems) {
           feedbackMap[item.questionId] = {
             score: 0,
@@ -245,8 +247,11 @@ export async function gradeExamAttempt(
           };
         }
       }
-    } catch {
-      aiWarning = "Network error while grading short-answer questions.";
+    } catch (err) {
+      aiWarning = toFriendlyErrorMessage(
+        err,
+        "Network error while grading short-answer questions."
+      );
       for (const item of shortAnswerItems) {
         feedbackMap[item.questionId] = {
           score: 0,

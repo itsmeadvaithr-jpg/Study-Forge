@@ -83,7 +83,6 @@
 ---
 
 ## Upcoming Steps
-- **Step 7:** PowerPoint generator (`POST /api/generate-slides`, in-app carousel preview, `pptxgenjs` export).
 - **Step 8:** Polish, empty states, skeletons, backoff, WCAG AA & 360px responsive audit.
 
 ---
@@ -148,3 +147,27 @@
 - `app/exam/[id]/results/[attemptId]/page.tsx` — Dynamic App Router page for `/exam/[id]/results/[attemptId]`.
 - `components/exam/ExamTakeClient.tsx` — Grades attempt on submission and redirects to results.
 - `components/exam/ExamSetupClient.tsx` — Prefills weak topics and title when launched from results insights.
+
+---
+
+## Step 7 — PowerPoint Generator (Completed)
+
+### Summary
+- Installed `pptxgenjs` and extended `lib/ai/schemas.ts` with `SlideLayoutSchema`, `SlideAudienceLevelSchema`, `GenerateSlidesRequestSchema`, `GeneratedSlideSchema`, and `GenerateSlidesResponseSchema`.
+- Extended `IStorageRepository` (`lib/db/repository.ts`) and `DexieRepository` (`lib/db/dexie-repository.ts`) with `getDeckById` alongside `getDecksByFolder`, `saveDeck`, and `deleteDeck`.
+- Built `POST /api/generate-slides` (`app/api/generate-slides/route.ts`) powered by self-hosted **Presenton** (`PRESENTON_URL`, default `http://localhost:5000`, optional `PRESENTON_API_KEY`) to generate presentations via `/api/v1/ppt/presentation/generate` and parse `.pptx` slide XML (`jszip`) into structured `SlideItem[]` for in-app preview, plus `GET /api/presenton-download` (`app/api/presenton-download/route.ts`) to download Presenton's `.pptx` directly.
+- Built client-side `.pptx` exporter (`lib/slides/export-pptx.ts`) using `pptxgenjs` (`LAYOUT_WIDE` 16:9 slides, distinct layout renderers, and speaker notes).
+- Built `SlideCarouselPreview` (`components/slides/SlideCarouselPreview.tsx`) featuring a 16:9 Liquid Glass slide stage, keyboard/button navigation, thumbnail strip, speaker notes toggle, inline slide editing, and `.pptx` export.
+- Built `/slides/[id]` (`app/slides/[id]/page.tsx` + `components/slides/SlideDeckStudioClient.tsx`) and `FolderDecksSection` (`components/slides/FolderDecksSection.tsx`), wired into `LibraryWorkspace.tsx` so generated decks are saved to the current folder.
+- Zero emojis used anywhere in the UI or prompts.
+
+### Key Files
+- `lib/ai/schemas.ts` — Slide generation request/response Zod schemas.
+- `lib/db/repository.ts` & `lib/db/dexie-repository.ts` — Added `getDeckById`.
+- `app/api/generate-slides/route.ts` — `POST /api/generate-slides` Route Handler.
+- `lib/slides/export-pptx.ts` — Client-side `pptxgenjs` `.pptx` exporter.
+- `components/slides/SlideCarouselPreview.tsx` — In-app Liquid Glass slide carousel preview with inline editing.
+- `components/slides/SlideDeckStudioClient.tsx` — Slide Deck Studio UI and folder deck manager.
+- `components/slides/FolderDecksSection.tsx` — Saved slide decks section inside active folders.
+- `app/slides/[id]/page.tsx` — Dynamic App Router page for `/slides/[id]`.
+- `components/library/LibraryWorkspace.tsx` — Added **Generate Slides** button and `FolderDecksSection` for active folders.

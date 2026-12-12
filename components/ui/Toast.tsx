@@ -69,7 +69,7 @@ export function ToastContainer() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2.5 sm:right-6 sm:bottom-6"
+      className="pointer-events-none fixed right-3 bottom-3 left-3 z-50 flex flex-col gap-2.5 sm:left-auto sm:right-6 sm:bottom-6 sm:w-full sm:max-w-sm"
     >
       <AnimatePresence initial={false}>
         {items.map((item) => (
@@ -82,7 +82,7 @@ export function ToastContainer() {
             transition={{ type: "spring", stiffness: 420, damping: 30 }}
             role="status"
             className={cn(
-              "glass-surface glass-surface-elevated pointer-events-auto flex items-start gap-3 rounded-[18px] p-4"
+              "glass-surface glass-popup pointer-events-auto flex items-start gap-3 rounded-[18px] p-4"
             )}
           >
             <div className="mt-0.5 shrink-0">

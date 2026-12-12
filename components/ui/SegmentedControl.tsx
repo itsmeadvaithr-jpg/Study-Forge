@@ -29,6 +29,26 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const layoutGroupId = useId();
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (disabled) return;
+    const isNext = e.key === "ArrowRight" || e.key === "ArrowDown";
+    const isPrev = e.key === "ArrowLeft" || e.key === "ArrowUp";
+    if (!isNext && !isPrev) return;
+
+    e.preventDefault();
+    const dir = isNext ? 1 : -1;
+    for (let step = 1; step <= options.length; step++) {
+      const candidateIdx = (index + dir * step + options.length) % options.length;
+      const candidate = options[candidateIdx];
+      if (!candidate.disabled) {
+        onChange(candidate.value);
+        const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+        buttons?.[candidateIdx]?.focus();
+        break;
+      }
+    }
+  };
+
   return (
     <div
       role="radiogroup"
@@ -39,7 +59,7 @@ export function SegmentedControl<T extends string>({
         className
       )}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const isSelected = option.value === value;
         const isDisabled = disabled || option.disabled;
 
@@ -49,8 +69,10 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={isSelected}
+            tabIndex={isSelected ? 0 : -1}
             disabled={isDisabled}
             onClick={() => !isDisabled && onChange(option.value)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
               "focus-ring relative rounded-[12px] px-3.5 py-2 text-sm font-medium transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed",
               isSelected

@@ -12,6 +12,7 @@ import {
   FolderPlus,
   Menu,
   Pencil,
+  Presentation,
   Search,
   Sparkles,
   Trash2,
@@ -22,7 +23,8 @@ import {
   StudyFileCard,
   TopicMapSection,
 } from "@/components/files";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { FolderDecksSection } from "@/components/slides/FolderDecksSection";
+import { HeaderControls } from "@/components/theme/HeaderControls";
 import {
   ApiKeyModal,
   GlassButton,
@@ -84,6 +86,7 @@ export function LibraryWorkspace() {
     files,
     topics,
     fileCountsByFolder,
+    isLoading: isFilesLoading,
     jobs,
     loadFolderContent,
     refreshFileCounts,
@@ -289,7 +292,7 @@ export function LibraryWorkspace() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[1440px] gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex min-h-screen w-full max-w-[1440px] gap-7 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       {/* Sidebar Tree */}
       <Sidebar
         onCreateFolder={openCreateModal}
@@ -298,9 +301,9 @@ export function LibraryWorkspace() {
       />
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col gap-6">
+      <main id="main-content" className="flex min-w-0 flex-1 flex-col gap-7">
         {/* Top Bar */}
-        <header className="glass-surface flex flex-wrap items-center justify-between gap-3 rounded-[20px] px-4 py-3">
+        <header className="glass-surface glass-popup flex flex-wrap items-center justify-between gap-3 rounded-[20px] px-4 py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               type="button"
@@ -327,7 +330,7 @@ export function LibraryWorkspace() {
               </span>
               <span className="sm:hidden">New</span>
             </GlassButton>
-            <ThemeToggle />
+            <HeaderControls />
           </div>
         </header>
 
@@ -382,6 +385,15 @@ export function LibraryWorkspace() {
                           leftIcon={<ClipboardList className="h-4 w-4" aria-hidden="true" />}
                         >
                           Practice Exam
+                        </GlassButton>
+                      </Link>
+                      <Link href={`/slides/${activeFolder.id}`}>
+                        <GlassButton
+                          variant="secondary"
+                          size="sm"
+                          leftIcon={<Presentation className="h-4 w-4" aria-hidden="true" />}
+                        >
+                          Generate Slides
                         </GlassButton>
                       </Link>
                       <GlassButton
@@ -466,7 +478,7 @@ export function LibraryWorkspace() {
 
         {/* Loading Skeleton */}
         {!hasLoaded && isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((n) => (
               <GlassCard key={n} className="p-5 space-y-3">
                 <Skeleton className="h-10 w-10 rounded-[12px]" />
@@ -478,7 +490,7 @@ export function LibraryWorkspace() {
         ) : displayedFolders.length > 0 ? (
           <section
             aria-label={activeFolder ? "Subfolders" : "Subject folders"}
-            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
           >
             {displayedFolders.map((folder, idx) => {
               const colorCfg = getFolderColorConfig(folder.color);
@@ -558,7 +570,7 @@ export function LibraryWorkspace() {
                       </div>
                     </button>
 
-                    <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                    <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                       <button
                         type="button"
                         onClick={() => openEditModal(folder)}
@@ -624,7 +636,7 @@ export function LibraryWorkspace() {
 
         {/* Active Folder PDF Upload, Files & Topic Map (Step 3) */}
         {activeFolder && searchQuery.trim() === "" && (
-          <div className="space-y-6">
+          <div className="space-y-7">
             <section aria-label="Study PDFs" className="space-y-4">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
@@ -653,8 +665,18 @@ export function LibraryWorkspace() {
                 onClearCompleted={clearCompletedJobs}
               />
 
-              {files.length > 0 && (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {isFilesLoading && files.length === 0 ? (
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {[1, 2].map((n) => (
+                    <GlassCard key={n} className="space-y-3 p-5">
+                      <Skeleton className="h-28 w-full rounded-[12px]" />
+                      <Skeleton className="h-5 w-3/4" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </GlassCard>
+                  ))}
+                </div>
+              ) : files.length > 0 ? (
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {files.map((file) => (
                     <StudyFileCard
                       key={file.id}
@@ -665,13 +687,18 @@ export function LibraryWorkspace() {
                     />
                   ))}
                 </div>
-              )}
+              ) : null}
             </section>
 
             <TopicMapSection files={files} topics={topics} />
+
+            <FolderDecksSection
+              folderId={activeFolder.id}
+              folderName={activeFolder.name}
+            />
           </div>
         )}
-      </div>
+      </main>
 
       {/* Create / Edit Modal */}
       <FolderModal

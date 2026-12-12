@@ -82,14 +82,14 @@ export function ApiKeyModal({
             </button>
           </div>
           {error && (
-            <p className="text-xs font-medium text-[var(--danger)]" role="alert">
+            <p className="text-xs font-medium text-[var(--status-danger)]" role="alert">
               {error}
             </p>
           )}
         </div>
 
         {/* Expandable guide */}
-        <div className="rounded-[14px] border border-[var(--glass-border)] bg-[var(--glass-bg)]/50 px-3.5 py-2.5">
+        <div className="rounded-[14px] border border-[var(--glass-border-end)] bg-[var(--glass-bg-subtle)] px-3.5 py-2.5">
           <button
             type="button"
             onClick={() => setShowGuide((prev) => !prev)}
@@ -105,7 +105,7 @@ export function ApiKeyModal({
           </button>
 
           {showGuide && (
-            <div className="mt-2.5 space-y-1.5 border-t border-[var(--glass-border)] pt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <div className="mt-2.5 space-y-1.5 border-t border-[var(--glass-border-end)] pt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               <ol className="list-inside list-decimal space-y-1">
                 <li>
                   Open{" "}

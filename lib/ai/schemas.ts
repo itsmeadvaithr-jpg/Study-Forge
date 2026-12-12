@@ -249,3 +249,61 @@ export const InsightsResponseSchema = z.object({
 
 export type WeakTopicInsight = z.infer<typeof WeakTopicInsightSchema>;
 export type InsightsResponse = z.infer<typeof InsightsResponseSchema>;
+
+// ============================================================================
+// Step 7: PowerPoint Slide Deck Generation
+// ============================================================================
+
+export const SlideLayoutSchema = z.enum([
+  "title",
+  "bullets",
+  "two-column",
+  "summary",
+]);
+
+export const SlideAudienceLevelSchema = z.enum([
+  "introductory",
+  "intermediate",
+  "advanced",
+]);
+
+export const SlideTopicContextSchema = z.object({
+  title: z.string().trim().min(1).max(180),
+  summary: z.string().trim().min(1).max(1500),
+  keyConcepts: z.array(z.string().trim().min(1).max(160)).max(20),
+});
+
+export const GenerateSlidesRequestSchema = z.object({
+  folderName: z.string().trim().min(1).max(120),
+  deckTitle: z.string().trim().min(1).max(160),
+  slideCount: z.number().int().min(3).max(20),
+  audienceLevel: SlideAudienceLevelSchema.default("intermediate"),
+  selectedTopics: z.array(z.string().trim().min(1).max(180)).min(1).max(40),
+  topicContext: z.array(SlideTopicContextSchema).max(40).default([]),
+  includeSpeakerNotes: z.boolean().default(true),
+});
+
+export const GeneratedSlideSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  layout: SlideLayoutSchema,
+  bullets: z.array(z.string().trim().min(1).max(320)).min(1).max(8),
+  speakerNotes: z.string().trim().max(1200).optional(),
+});
+
+export const GenerateSlidesResponseSchema = z.object({
+  deckTitle: z.string().trim().min(1).max(160),
+  slides: z.array(GeneratedSlideSchema).min(1).max(25),
+  presenton: z
+    .object({
+      presentationId: z.string().trim().min(1),
+      downloadPath: z.string().trim().min(1),
+      editPath: z.string().trim().optional(),
+    })
+    .optional(),
+});
+
+export type SlideLayout = z.infer<typeof SlideLayoutSchema>;
+export type SlideAudienceLevel = z.infer<typeof SlideAudienceLevelSchema>;
+export type GenerateSlidesRequest = z.infer<typeof GenerateSlidesRequestSchema>;
+export type GeneratedSlide = z.infer<typeof GeneratedSlideSchema>;
+export type GenerateSlidesResponse = z.infer<typeof GenerateSlidesResponseSchema>;

@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import type { ExamStreamEvent } from "@/app/api/generate-exam/route";
 import { FolderIcon } from "@/components/library/FolderIcon";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { HeaderControls } from "@/components/theme/HeaderControls";
 import {
   GlassButton,
   GlassCard,
@@ -46,6 +46,7 @@ import {
   type TopicSummary,
 } from "@/lib/db";
 import { getFolderColorConfig } from "@/lib/folder-theme";
+import { fetchWithRetry, toFriendlyErrorMessage } from "@/lib/ai/fetch-with-retry";
 import { cn } from "@/lib/utils";
 
 type ExamDifficulty = DifficultyLevel | "mixed";
@@ -402,35 +403,45 @@ export function ExamSetupClient({ examOrFolderId }: ExamSetupClientProps) {
           ? window.localStorage.getItem("study_architect_gemini_api_key")?.trim()
           : "";
 
-      const response = await fetch("/api/generate-exam", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(apiKey ? { "x-gemini-api-key": apiKey } : {}),
+      const response = await fetchWithRetry(
+        "/api/generate-exam",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(apiKey ? { "x-gemini-api-key": apiKey } : {}),
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            folderName: folder.name,
+            title: examTitle.trim() || `${folder.name} — Practice Exam`,
+            difficulty,
+            questionCount,
+            questionTypes: selectedTypes,
+            timerMinutes: timerEnabled ? timerMinutes : null,
+            topics: selectedTopics.map((t) => ({
+              title: t.title,
+              summary: t.summary,
+              keyConcepts: t.keyConcepts,
+              pageRange: t.pageRange,
+            })),
+          }),
         },
-        signal: controller.signal,
-        body: JSON.stringify({
-          folderName: folder.name,
-          title: examTitle.trim() || `${folder.name} — Practice Exam`,
-          difficulty,
-          questionCount,
-          questionTypes: selectedTypes,
-          timerMinutes: timerEnabled ? timerMinutes : null,
-          topics: selectedTopics.map((t) => ({
-            title: t.title,
-            summary: t.summary,
-            keyConcepts: t.keyConcepts,
-            pageRange: t.pageRange,
-          })),
-        }),
-      });
+        {
+          onRetry: (attempt, _delayMs, reason) => {
+            setProgressMessage(`${reason} — retrying (attempt ${attempt})...`);
+          },
+        }
+      );
 
       if (!response.ok) {
         const errBody = (await response.json().catch(() => null)) as {
           error?: string;
         } | null;
         throw new Error(
-          errBody?.error || `Exam generation failed (${response.status}).`
+          toFriendlyErrorMessage(
+            errBody?.error || `Exam generation failed (${response.status}).`
+          )
         );
       }
 
@@ -598,7 +609,7 @@ export function ExamSetupClient({ examOrFolderId }: ExamSetupClientProps) {
                 Library
               </GlassButton>
             </Link>
-            <ThemeToggle />
+            <HeaderControls />
           </div>
 
           <div className="text-center space-y-2">
@@ -655,9 +666,9 @@ export function ExamSetupClient({ examOrFolderId }: ExamSetupClientProps) {
   const folderColor = getFolderColorConfig(folder.color);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* Top Navigation */}
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href="/">
             <GlassButton
@@ -691,10 +702,10 @@ export function ExamSetupClient({ examOrFolderId }: ExamSetupClientProps) {
           </div>
         </div>
 
-        <ThemeToggle />
+        <HeaderControls />
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+      <main id="main-content" className="grid gap-7 lg:grid-cols-3 lg:items-start">
         {/* Left 2 Columns: Configuration Controls */}
         <div className="space-y-5 lg:col-span-2">
           {/* Exam Title & Difficulty */}
@@ -1280,7 +1291,7 @@ export function ExamSetupClient({ examOrFolderId }: ExamSetupClientProps) {
             </GlassCard>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

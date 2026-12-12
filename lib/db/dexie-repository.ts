@@ -302,6 +302,10 @@ export class DexieRepository implements IStorageRepository {
     return db.decks.where("folderId").equals(folderId).sortBy("createdAt");
   }
 
+  async getDeckById(id: string): Promise<SlideDeck | undefined> {
+    return db.decks.get(id);
+  }
+
   async saveDeck(deck: SlideDeck): Promise<SlideDeck> {
     await db.decks.put(deck);
     return deck;

@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
+  CustomBackgroundRecord,
   Exam,
   ExamAttempt,
   Folder,
@@ -15,6 +16,7 @@ export class StudyForgeDB extends Dexie {
   exams!: EntityTable<Exam, "id">;
   attempts!: EntityTable<ExamAttempt, "id">;
   decks!: EntityTable<SlideDeck, "id">;
+  backgrounds!: EntityTable<CustomBackgroundRecord, "theme">;
 
   constructor() {
     super("StudyForgeDB");
@@ -26,6 +28,16 @@ export class StudyForgeDB extends Dexie {
       exams: "id, folderId, createdAt",
       attempts: "id, examId, folderId, status, startedAt",
       decks: "id, folderId, createdAt",
+    });
+
+    this.version(2).stores({
+      folders: "id, parentId, name, order, createdAt, updatedAt",
+      files: "id, folderId, name, analysisStatus, createdAt",
+      topics: "id, fileId, folderId, title, createdAt",
+      exams: "id, folderId, createdAt",
+      attempts: "id, examId, folderId, status, startedAt",
+      decks: "id, folderId, createdAt",
+      backgrounds: "theme, updatedAt",
     });
   }
 }

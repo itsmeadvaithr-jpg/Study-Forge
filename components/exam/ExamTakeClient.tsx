@@ -17,7 +17,7 @@ import {
   RotateCcw,
   Send,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { HeaderControls } from "@/components/theme/HeaderControls";
 import { GlassButton, GlassCard, Modal, Skeleton, toast } from "@/components/ui";
 import { storageRepository } from "@/lib/db";
 import type { Exam, ExamAttempt } from "@/lib/db/types";
@@ -455,8 +455,8 @@ export function ExamTakeClient({ examId }: ExamTakeClientProps) {
 
     return (
       <div className="min-h-screen">
-        <header className="sticky top-0 z-30 border-b border-[var(--glass-border-end)] bg-[var(--glass-bg)] backdrop-blur-xl">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <header className="glass-popup sticky top-0 z-30 border-b border-[var(--glass-border-end)]">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-3 py-3 sm:px-6">
             <Link
               href="/"
               className="focus-ring inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--glass-bg-subtle)] hover:text-[var(--text-primary)]"
@@ -464,11 +464,11 @@ export function ExamTakeClient({ examId }: ExamTakeClientProps) {
               <ArrowLeft className="h-4 w-4" />
               <span>Library</span>
             </Link>
-            <ThemeToggle />
+            <HeaderControls />
           </div>
         </header>
 
-        <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+        <main id="main-content" className="mx-auto max-w-2xl px-3 py-12 sm:px-6">
           <GlassCard variant="elevated" className="p-6 text-center sm:p-10">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--status-success-soft)] text-[var(--status-success)]">
               <ClipboardCheck className="h-7 w-7" />
@@ -535,8 +535,8 @@ export function ExamTakeClient({ examId }: ExamTakeClientProps) {
   return (
     <div className="min-h-screen pb-14">
       {/* Sticky distraction-free header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--glass-border-end)] bg-[var(--glass-bg)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <header className="glass-popup sticky top-0 z-30 border-b border-[var(--glass-border-end)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
@@ -594,7 +594,7 @@ export function ExamTakeClient({ examId }: ExamTakeClientProps) {
               <Grid2x2 className="h-4 w-4" />
             </button>
 
-            <ThemeToggle />
+            <HeaderControls />
 
             <GlassButton
               variant="primary"
@@ -610,8 +610,8 @@ export function ExamTakeClient({ examId }: ExamTakeClientProps) {
       </header>
 
       {/* Main distraction-free workspace */}
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
+      <main id="main-content" className="mx-auto max-w-6xl px-3 pt-6 sm:px-6 sm:pt-8">
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-[1fr_300px]">
           {/* Single-question column */}
           <div className="min-w-0 space-y-5">
             {currentQuestion && (
